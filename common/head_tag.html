@@ -1,0 +1,56 @@
+<script type="text/discourse-plugin" version="0.8">
+  const { withPluginApi } = require("discourse/lib/plugin-api");
+
+  withPluginApi("0.8", (api) => {
+    // 在话题列表渲染后添加作者名
+    api.onPageChange((url) => {
+      if (url === "/" || url.startsWith("/latest") || url.startsWith("/top") || url.startsWith("/categories") || url.startsWith("/c/")) {
+        setTimeout(() => {
+          addAuthorNames();
+        }, 500);
+      }
+    });
+
+    function addAuthorNames() {
+      const topicItems = document.querySelectorAll(".topic-list-item");
+      
+      topicItems.forEach((item) => {
+        // 检查是否已添加
+        if (item.querySelector(".topic-author-name")) return;
+
+        // 获取作者头像链接来提取用户名
+        const posterLink = item.querySelector(".posters a:first-child");
+        if (!posterLink) return;
+
+        const username = posterLink.getAttribute("data-user-card");
+        if (!username) return;
+
+        // 查找分类标签容器
+        const categoryWrapper = item.querySelector(".link-bottom-line, .topic-category");
+        if (!categoryWrapper) return;
+
+        // 创建作者名元素
+        const authorSpan = document.createElement("span");
+        authorSpan.className = "topic-author-name";
+        authorSpan.textContent = username;
+
+        // 追加到分类标签后面
+        categoryWrapper.appendChild(authorSpan);
+      });
+    }
+
+    // 监听 DOM 变化，处理无限滚动加载的新话题
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        if (mutation.addedNodes.length) {
+          addAuthorNames();
+        }
+      });
+    });
+
+    const targetNode = document.querySelector("#main-outlet");
+    if (targetNode) {
+      observer.observe(targetNode, { childList: true, subtree: true });
+    }
+  });
+</script>
