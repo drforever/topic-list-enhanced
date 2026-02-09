@@ -4,7 +4,7 @@
   withPluginApi("0.8", (api) => {
     // 在话题列表渲染后添加作者名
     api.onPageChange((url) => {
-      if (url === "/" || url.startsWith("/latest") || url.startsWith("/top") || url.startsWith("/categories") || url.startsWith("/c/")) {
+      if (url === "/" || url.startsWith("/latest") || url.startsWith("/top") || url.startsWith("/hot") || url.startsWith("/categories") || url.startsWith("/c/")) {
         setTimeout(() => {
           addAuthorNames();
         }, 500);
